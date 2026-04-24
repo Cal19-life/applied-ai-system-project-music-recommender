@@ -49,7 +49,7 @@ explicitly so the LLM knows which evidence to weight per dimension.
 ### 1a. Spotify API client (`ingestion/spotify_client.py`)
 - Authenticate via Spotify Web API (client credentials flow)
 - Given a list of track IDs or a playlist ID, fetch:
-  - `track.name`, `track.id`, `track.language` (if available)
+  - `track.name`, `track.id`
   - `artist.name`, `artist.id`, `artist.genres[]`
   - `album.label`, `album.release_date`, `available_markets[]`
 - Audio features: `energy`, `valence`, `tempo`, `danceability`,
@@ -290,7 +290,7 @@ VOCAB_ADDITIONS_FILE = Path("data/vocab_additions.json") # promotion candidates
 ### CLI promotion report format
 ```
 📋 Vocabulary promotion report:
-   The following 'other' labels have reached 20 songs
+   The following 'other' labels have reached PROMOTION_THRESHOLD songs
    and have been written to data/vocab_additions.json.
    Review and manually add them to labeling/vocabulary.py to activate:
 
@@ -402,6 +402,7 @@ WEIGHTS = {
 - `spotipy` — Spotify API wrapper
 - `google-generativeai` — Gemini Flash API client
 - `musicbrainzngs` — MusicBrainz API client (handles rate limiting)
+  - IMPORTANT: "While musicbrainzngs is a valid library, the library requires explicit rate limit configuration and doesn't automatically handle rate limiting to the 1 req/sec mentioned in line 416. Developers should be aware they need to implement throttling logic."
 - `requests` — Last.fm API calls
 - `dataclasses` + `json` — data modeling and persistence
 - No web framework, no database, no frontend
