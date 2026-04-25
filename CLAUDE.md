@@ -1,6 +1,8 @@
 You are helping build a music recommendation system on top of an existing codebase.
-A full project spec is provided in `music_recommender_spec.md` — read it fully before
-writing any code.
+This file contains repository-wide coding instructions for the AI assistant working
+in this project. The authoritative project requirements, including any default LLM
+selection, are defined in `music_recommender_spec.md`, which you must read fully
+before writing any code.
 
 Your job is to implement the spec incrementally, in the order listed under
 "Implementation Order", one file at a time. Do not skip ahead.
