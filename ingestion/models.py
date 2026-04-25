@@ -32,7 +32,6 @@ class Song(_BaseSong):
     album_label: Optional[str] = None
     available_markets: list = field(default_factory=list)  # list[str]
     release_date: str = ""
-    language: Optional[str] = None
 
     # Enrichment signals
     lastfm_tags: list = field(default_factory=list)        # list[str]
