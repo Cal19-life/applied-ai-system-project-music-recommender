@@ -3,5 +3,6 @@ pytest
 streamlit
 spotipy
 google-generativeai
+google-api-core
 musicbrainzngs
 requests
