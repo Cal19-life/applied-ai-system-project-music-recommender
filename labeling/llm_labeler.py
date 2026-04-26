@@ -157,7 +157,7 @@ def label_song(song: Song) -> StyleVector:
                 community_context= data.get("community_context", "uncertain"),
                 music_style=       data.get("music_style",       "uncertain"),
             )
-        except (json.JSONDecodeError, AttributeError) as e:
+        except (json.JSONDecodeError, AttributeError, google.api_core.exceptions.GoogleAPIError) as e:
             last_exc = e
             if attempt < LABEL_RETRY_COUNT:
                 print(f"[labeler] Parse failed for '{song.title}' "
