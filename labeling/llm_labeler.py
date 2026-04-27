@@ -20,17 +20,40 @@ from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from config import GOOGLE_API_KEY, LABEL_RETRY_COUNT
+from config import GOOGLE_API_KEY, ANTHROPIC_API_KEY, LABEL_RETRY_COUNT
 from labeling.vocabulary import GEO_ORIGINS, SCENE_ERAS, COMMUNITY_CONTEXTS, MUSIC_STYLES
 from ingestion.models import Song
 
-import google.generativeai as genai
-import google.api_core.exceptions
+from google import genai
+import anthropic
 
-_MODEL_NAME = "gemini-1.5-flash"
+_GEMINI_MODEL = "gemini-2.0-flash"
+_CLAUDE_MODEL = "claude-sonnet-4-6"
 
-genai.configure(api_key=GOOGLE_API_KEY)
-_model = genai.GenerativeModel(_MODEL_NAME)
+_gemini_client = genai.Client(api_key=GOOGLE_API_KEY)
+_claude_client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
+
+
+def _call_gemini(prompt: str) -> str:
+    """Call Gemini Flash and return the raw response text."""
+    response = _gemini_client.models.generate_content(
+        model=_GEMINI_MODEL, contents=prompt
+    )
+    return response.text
+
+
+def _call_claude(prompt: str) -> str:
+    """Call Claude Sonnet and return the raw response text."""
+    message = _claude_client.messages.create(
+        model=_CLAUDE_MODEL,
+        max_tokens=512,
+        messages=[{"role": "user", "content": prompt}],
+    )
+    return message.content[0].text
+
+
+# Swap this assignment to change the active LLM (one-line change)
+_call_active_llm = _call_gemini
 
 _PROMPT_TEMPLATE = """\
 You are a music cultural analyst. Given the following song metadata,
@@ -149,15 +172,14 @@ def label_song(song: Song) -> GenreVector:
 
     for attempt in range(LABEL_RETRY_COUNT + 1):
         try:
-            response = _model.generate_content(prompt)
-            data = _parse_response(response.text)
+            data = _parse_response(_call_active_llm(prompt))
             return GenreVector(
                 geo_origin=        data.get("geo_origin",        "uncertain"),
                 scene_era=         data.get("scene_era",         "uncertain"),
                 community_context= data.get("community_context", "uncertain"),
                 music_style=       data.get("music_style",       "uncertain"),
             )
-        except (json.JSONDecodeError, AttributeError, google.api_core.exceptions.GoogleAPIError) as e:
+        except (json.JSONDecodeError, AttributeError, genai.errors.APIError, anthropic.APIError) as e:
             last_exc = e
             if attempt < LABEL_RETRY_COUNT:
                 print(f"[labeler] Parse failed for '{song.title}' "
