@@ -2,7 +2,7 @@ pandas
 pytest
 streamlit
 spotipy
-google-generativeai
-google-api-core
+google-genai
+anthropic
 musicbrainzngs
 requests

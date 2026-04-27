@@ -4,7 +4,8 @@ from pathlib import Path
 SPOTIFY_CLIENT_ID     = ""
 SPOTIFY_CLIENT_SECRET = ""
 LASTFM_API_KEY        = ""
-GOOGLE_API_KEY        = ""
+GOOGLE_API_KEY        = "AIzaSyAOayNDuV3DV6rWgh1Ns8FyEwxh9NsKPRw"
+ANTHROPIC_API_KEY     = "REDACTED"
 # MusicBrainz requires no key — respect 1 req/sec rate limit
 
 # Pipeline
