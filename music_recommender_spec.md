@@ -109,7 +109,7 @@ explicitly so the LLM knows which evidence to weight per dimension.
     (e.g. `"other: cumbia-electronica"`)
   - Instructs the LLM to respond in JSON only, no preamble
   - **Explicitly encodes the signal hierarchy** (see prompt template below)
-- Parse JSON response into a `StyleVector` dataclass
+- Parse JSON response into a `GenreVector` dataclass
 - On parse failure, retry up to `LABEL_RETRY_COUNT` times (see `config.py`),
   then assign `"uncertain"` to failed fields
 
@@ -157,6 +157,12 @@ Vocabulary options:
 - scene_era: {SCENE_ERAS}
 - community_context: {COMMUNITY_CONTEXTS}
 - music_style: {MUSIC_STYLES}
+
+Vocabulary options:
+- geo_origin: {GEO_ORIGINS}
+- scene_era: {SCENE_ERAS}
+- community_context: {COMMUNITY_CONTEXTS}
+- music_style: {MUSIC_STYLES}
 ```
 
 ### 2b. Constrained vocabulary (`labeling/vocabulary.py`)
@@ -197,7 +203,7 @@ MUSIC_STYLES = [
 ```
 
 ### 2c. Full track vector (`labeling/vector_builder.py`)
-- Combine `StyleVector` (4 LLM labels) with Spotify numeric audio features
+- Combine `GenreVector` (4 LLM labels) with Spotify numeric audio features
   into a `TrackVector` dataclass:
   - Numeric fields (normalize all to 0–1):
     - `energy`, `valence`, `danceability`, `acousticness`,

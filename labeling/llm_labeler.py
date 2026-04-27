@@ -10,8 +10,8 @@ The prompt explicitly encodes the signal hierarchy from the spec so the LLM
 weights each metadata source correctly per dimension.
 
 Entry points:
-    label_song(song)   -> StyleVector
-    label_songs(songs) -> list[StyleVector]
+    label_song(song)   -> GenreVector
+    label_songs(songs) -> list[GenreVector]
 """
 
 import json
@@ -79,7 +79,7 @@ Vocabulary options:
 
 
 @dataclass
-class StyleVector:
+class GenreVector:
     """4-dimensional cultural/style label assigned by the LLM for one song."""
     geo_origin:        str
     scene_era:         str
@@ -127,7 +127,7 @@ def _parse_response(text: str) -> dict:
     return json.loads(text)
 
 
-def label_song(song: Song) -> StyleVector:
+def label_song(song: Song) -> GenreVector:
     """
     Call the LLM to assign style labels to a single song.
 
@@ -141,7 +141,7 @@ def label_song(song: Song) -> StyleVector:
 
     Returns
     -------
-    StyleVector
+    GenreVector
         4-dimensional label. Any dimension that cannot be parsed is "uncertain".
     """
     prompt = _build_prompt(song)
@@ -151,7 +151,7 @@ def label_song(song: Song) -> StyleVector:
         try:
             response = _model.generate_content(prompt)
             data = _parse_response(response.text)
-            return StyleVector(
+            return GenreVector(
                 geo_origin=        data.get("geo_origin",        "uncertain"),
                 scene_era=         data.get("scene_era",         "uncertain"),
                 community_context= data.get("community_context", "uncertain"),
@@ -164,7 +164,7 @@ def label_song(song: Song) -> StyleVector:
                       f"(attempt {attempt + 1}/{LABEL_RETRY_COUNT + 1}), retrying...")
 
     print(f"[labeler] Warning: all attempts failed for '{song.title}': {last_exc}")
-    return StyleVector(
+    return GenreVector(
         geo_origin="uncertain",
         scene_era="uncertain",
         community_context="uncertain",
@@ -174,7 +174,7 @@ def label_song(song: Song) -> StyleVector:
 
 def label_songs(songs: list) -> list:
     """
-    Label a batch of songs, returning one StyleVector per song.
+    Label a batch of songs, returning one GenreVector per song.
 
     Parameters
     ----------
@@ -182,6 +182,6 @@ def label_songs(songs: list) -> list:
 
     Returns
     -------
-    list[StyleVector]
+    list[GenreVector]
     """
     return [label_song(song) for song in songs]
