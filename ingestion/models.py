@@ -1,12 +1,17 @@
-import sys
+import importlib.util
 from pathlib import Path
 from dataclasses import dataclass, field, asdict
 from typing import Optional
 
-# src/ is not an installable package, so we add it to the path explicitly
-# so ingestion modules can reuse the existing Song class without duplication.
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from recommender import Song as _BaseSong
+# Load _BaseSong directly from src/recommender.py by file path to avoid
+# inserting src/ into sys.path, which conflicts with the recommender/ package.
+_spec = importlib.util.spec_from_file_location(
+    "_src_recommender",
+    Path(__file__).resolve().parent.parent / "src" / "recommender.py",
+)
+_mod = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_mod)
+_BaseSong = _mod.Song
 
 
 @dataclass
