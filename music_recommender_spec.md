@@ -157,12 +157,6 @@ Vocabulary options:
 - scene_era: {SCENE_ERAS}
 - community_context: {COMMUNITY_CONTEXTS}
 - music_style: {MUSIC_STYLES}
-
-Vocabulary options:
-- geo_origin: {GEO_ORIGINS}
-- scene_era: {SCENE_ERAS}
-- community_context: {COMMUNITY_CONTEXTS}
-- music_style: {MUSIC_STYLES}
 ```
 
 ### 2b. Constrained vocabulary (`labeling/vocabulary.py`)
@@ -211,7 +205,7 @@ MUSIC_STYLES = [
     - `tempo` — divide by `TEMPO_NORM_DIVISOR` (defined in `config.py`,
       default 200; named constant for easy adjustment and readability)
   - Categorical fields: `geo_origin`, `scene_era`,
-    `community_context`, `music_style`, `language`
+    `community_context`, `music_style`
 - Save all TrackVectors to `data/track_vectors.json`
 
 ---
@@ -375,6 +369,7 @@ SPOTIFY_CLIENT_ID     = ""
 SPOTIFY_CLIENT_SECRET = ""
 LASTFM_API_KEY        = ""
 GOOGLE_API_KEY        = ""
+ANTHROPIC_API_KEY     = ""  # used by llm_labeler.py Claude fallback
 # MusicBrainz requires no key — respect 1 req/sec rate limit
 
 # Pipeline
